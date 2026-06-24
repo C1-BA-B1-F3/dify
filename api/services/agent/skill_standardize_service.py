@@ -116,13 +116,19 @@ class SkillStandardizeService:
         )
         self.last_committed_items = committed_items
 
+        drive_skill = next(
+            skill
+            for skill in self._drive.list_skills(tenant_id=tenant_id, agent_id=agent_id)
+            if skill["skill_md_key"] == skill_md_key
+        )
+
         return {
             "skill": {
-                "name": manifest.name,
-                "description": manifest.description,
-                "path": slug,
-                "skill_md_key": skill_md_key,
-                "archive_key": archive_key,
+                "name": drive_skill["name"],
+                "description": drive_skill["description"],
+                "path": drive_skill["path"],
+                "skill_md_key": drive_skill["skill_md_key"],
+                "archive_key": drive_skill["archive_key"],
             },
             "manifest": manifest.model_dump(),
         }

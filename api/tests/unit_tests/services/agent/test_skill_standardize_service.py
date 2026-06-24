@@ -42,6 +42,19 @@ def test_standardize_creates_drive_owned_toolfiles_and_commits_archive_manifest(
     ]
     drive = MagicMock()
     drive.commit.return_value = []
+    drive.list_skills.return_value = [
+        {
+            "path": "pdf-toolkit",
+            "skill_md_key": "pdf-toolkit/SKILL.md",
+            "archive_key": "pdf-toolkit/.DIFY-SKILL-FULL.zip",
+            "name": "PDF Toolkit",
+            "description": "Work with PDFs.",
+            "size": len(_SKILL_MD),
+            "mime_type": "text/markdown",
+            "hash": None,
+            "created_at": None,
+        },
+    ]
 
     service = SkillStandardizeService(tool_file_manager=tool_files, drive_service=drive)
     result = service.standardize(
@@ -51,6 +64,7 @@ def test_standardize_creates_drive_owned_toolfiles_and_commits_archive_manifest(
         user_id="user-1",
         agent_id="agent-1",
     )
+    assert service.last_committed_items == []
 
     # ToolFiles: SKILL.md and the full archive. Archive members stay lazy.
     assert tool_files.create_file_by_raw.call_count == 2
@@ -90,5 +104,4 @@ def test_standardize_creates_drive_owned_toolfiles_and_commits_archive_manifest(
     assert skill["skill_md_key"] == "pdf-toolkit/SKILL.md"
     assert result["manifest"]["entry_path"] == "SKILL.md"
     assert result["manifest"]["files"] == ["SKILL.md", "scripts/run.py"]
-    drive.list_skills.assert_not_called()
     assert "_committed_items" not in result
