@@ -26,6 +26,7 @@ export type AgentAppDetailWithSite = {
   active_config_is_published?: boolean
   api_base_url?: string | null
   app_id?: string | null
+  backing_app_id?: string | null
   bound_agent_id?: string | null
   created_at?: number | null
   created_by?: string | null
@@ -34,6 +35,7 @@ export type AgentAppDetailWithSite = {
   description?: string | null
   enable_api: boolean
   enable_site: boolean
+  hidden_app_backed?: boolean
   icon?: string | null
   icon_background?: string | null
   icon_type?: string | null
@@ -168,7 +170,11 @@ export type AgentAppComposerResponse = {
   active_config_snapshot?: AgentConfigSnapshotSummaryResponse | null
   agent: AgentComposerAgentResponse
   agent_soul: AgentSoulConfig
+  app_id?: string | null
+  backing_app_id?: string | null
+  chat_endpoint?: string | null
   draft?: AgentConfigDraftSummaryResponse | null
+  hidden_app_backed?: boolean
   save_options: Array<ComposerSaveStrategy>
   validation?: ComposerValidationFindingsResponse | null
   variant: 'agent_app'
@@ -410,6 +416,7 @@ export type AgentAppPartial = {
   active_config_is_published?: boolean
   app_id?: string | null
   author_name?: string | null
+  backing_app_id?: string | null
   bound_agent_id?: string | null
   create_user_name?: string | null
   created_at?: number | null
@@ -417,6 +424,7 @@ export type AgentAppPartial = {
   debug_conversation_id?: string | null
   description?: string | null
   has_draft_trigger?: boolean | null
+  hidden_app_backed?: boolean
   icon?: string | null
   icon_background?: string | null
   icon_type?: string | null
@@ -516,10 +524,12 @@ export type AgentInviteOptionResponse = {
   app_id?: string | null
   archived_at?: number | null
   archived_by?: string | null
+  backing_app_id?: string | null
   created_at?: number | null
   created_by?: string | null
   description: string
   existing_node_ids?: Array<string>
+  hidden_app_backed?: boolean
   icon?: string | null
   icon_background?: string | null
   icon_type?: AgentIconType | null
@@ -544,6 +554,7 @@ export type AgentSoulConfig = {
   app_features?: AgentSoulAppFeaturesConfig
   app_variables?: Array<AppVariableConfig>
   env?: AgentSoulEnvConfig
+  files?: AgentSoulFilesConfig
   human?: AgentSoulHumanConfig
   knowledge?: AgentSoulKnowledgeConfig
   memory?: AgentSoulMemoryConfig
@@ -601,7 +612,10 @@ export type AgentConfigSnapshotSummaryResponse = {
 
 export type AgentComposerAgentResponse = {
   active_config_snapshot_id?: string | null
+  app_id?: string | null
+  backing_app_id?: string | null
   description: string
+  hidden_app_backed?: boolean
   icon?: string | null
   icon_background?: string | null
   icon_type?: string | null
@@ -609,6 +623,7 @@ export type AgentComposerAgentResponse = {
   name: string
   role?: string | null
   scope: AgentScope
+  source?: AgentSource | null
   status: AgentStatus
 }
 
@@ -638,8 +653,10 @@ export type AgentComposerNodeJobCandidatesResponse = {
 export type AgentComposerSoulCandidatesResponse = {
   cli_tools?: Array<AgentCliToolConfig>
   dify_tools?: Array<AgentComposerDifyToolCandidateResponse>
+  files?: Array<AgentFileRefConfig>
   human_contacts?: Array<AgentHumanContactConfig>
   knowledge_sets?: Array<AgentComposerKnowledgeSetCandidateResponse>
+  skills?: Array<AgentSkillRefConfig>
 }
 
 export type ComposerCandidateCapabilities = {
@@ -994,6 +1011,11 @@ export type AgentSoulEnvConfig = {
   variables?: Array<AgentEnvVariableConfig>
 }
 
+export type AgentSoulFilesConfig = {
+  files?: Array<AgentFileRefConfig>
+  skills?: Array<AgentSkillRefConfig>
+}
+
 export type AgentSoulHumanConfig = {
   contacts?: Array<AgentHumanContactConfig>
   tools?: Array<AgentHumanToolConfig>
@@ -1143,12 +1165,42 @@ export type AgentComposerDifyToolCandidateResponse = {
   tools_count?: number | null
 }
 
+export type AgentFileRefConfig = {
+  drive_key?: string | null
+  file_id?: string | null
+  id?: string | null
+  name?: string | null
+  reference?: string | null
+  remote_url?: string | null
+  tenant_id?: string | null
+  transfer_method?: string | null
+  type?: string | null
+  upload_file_id?: string | null
+  url?: string | null
+  [key: string]: unknown
+}
+
 export type AgentComposerKnowledgeSetCandidateResponse = {
   datasets?: Array<AgentComposerKnowledgeDatasetCandidateResponse>
   description?: string | null
   id: string
   missing_dataset_ids?: Array<string>
   name: string
+}
+
+export type AgentSkillRefConfig = {
+  description?: string | null
+  file_id?: string | null
+  file_refs?: Array<AgentFileRefConfig>
+  full_archive_file_id?: string | null
+  full_archive_key?: string | null
+  id?: string | null
+  manifest_files?: Array<string> | null
+  name?: string | null
+  path?: string | null
+  skill_md_file_id?: string | null
+  skill_md_key?: string | null
+  [key: string]: unknown
 }
 
 export type AgentModerationProviderConfig = {
@@ -1414,21 +1466,6 @@ export type DeclaredOutputFileConfig = {
   mime_types?: Array<string>
 }
 
-export type AgentFileRefConfig = {
-  drive_key?: string | null
-  file_id?: string | null
-  id?: string | null
-  name?: string | null
-  reference?: string | null
-  remote_url?: string | null
-  tenant_id?: string | null
-  transfer_method?: string | null
-  type?: string | null
-  upload_file_id?: string | null
-  url?: string | null
-  [key: string]: unknown
-}
-
 export type AgentCliToolAuthorizationStatus
   = | 'allowed'
     | 'authorized'
@@ -1652,6 +1689,7 @@ export type AgentAppDetailWithSiteWritable = {
   active_config_is_published?: boolean
   api_base_url?: string | null
   app_id?: string | null
+  backing_app_id?: string | null
   bound_agent_id?: string | null
   created_at?: number | null
   created_by?: string | null
@@ -1660,6 +1698,7 @@ export type AgentAppDetailWithSiteWritable = {
   description?: string | null
   enable_api: boolean
   enable_site: boolean
+  hidden_app_backed?: boolean
   icon?: string | null
   icon_background?: string | null
   icon_type?: string | null
@@ -1685,6 +1724,7 @@ export type AgentAppPartialWritable = {
   active_config_is_published?: boolean
   app_id?: string | null
   author_name?: string | null
+  backing_app_id?: string | null
   bound_agent_id?: string | null
   create_user_name?: string | null
   created_at?: number | null
@@ -1692,6 +1732,7 @@ export type AgentAppPartialWritable = {
   debug_conversation_id?: string | null
   description?: string | null
   has_draft_trigger?: boolean | null
+  hidden_app_backed?: boolean
   icon?: string | null
   icon_background?: string | null
   icon_type?: string | null
